@@ -1,5 +1,9 @@
 # Changelog
 
+## 01.00.02 — 2026-12-27
+
+Link to the manufacturer's product page. No code changes.
+
 ## 01.00.01 — 2026-12-27
 
 Step-by-step setup guide in the README. No code changes.

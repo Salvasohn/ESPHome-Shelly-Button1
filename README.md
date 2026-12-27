@@ -2,6 +2,8 @@
 
 ESPHome firmware for the battery powered **Shelly Button1, model SHBTN-2 (Gen1)**. The button talks to Home Assistant directly, without the Shelly firmware or cloud: single, double, triple and long presses arrive as events, battery level and USB power as sensors, and the red, green and blue LEDs can be switched from your automations to give feedback.
 
+Hardware: [Shelly Button1 on the manufacturer's website](https://www.shelly.com/de/products/shelly-button1-white).
+
 Independent community project, not affiliated with Shelly.
 
 > **The device has to be opened** and flashed once over a UART header; installing over the air from the stock firmware is not supported. Make a full flash backup first. You do this at your own risk and probably lose your warranty.
