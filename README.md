@@ -187,6 +187,10 @@ Host tests need only a C++17 compiler:
 for f in esphome/tests/*.cpp; do g++ -std=c++17 -Wall -Wextra -Werror -Iesphome/components/shbtn2_button "$f" -o /tmp/t && /tmp/t || echo FAIL "$f"; done
 ```
 
+## Support the project
+
+If this project saved you some time, you can [sponsor it on GitHub](https://github.com/sponsors/Salvasohn). Sponsoring is voluntary and does not include support or a promise of new features.
+
 ## License
 
 Code and documentation: [MIT](LICENSE). Third-party material: [NOTICE](NOTICE.md). Changes: [CHANGELOG](CHANGELOG.md).

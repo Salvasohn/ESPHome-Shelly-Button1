@@ -1,5 +1,9 @@
 # Changelog
 
+## 01.00.04 — 2026-12-27
+
+Sponsor button and note in the README. No code changes.
+
 ## 01.00.03 — 2026-12-27
 
 Product image in the README. No code changes.
