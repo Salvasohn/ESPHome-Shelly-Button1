@@ -1,0 +1,171 @@
+# SHBTN-2 (Shelly Button1) application: the only file needed in ESPHome.
+# The component is fetched from the tag named in firmware_version.
+# NOT a stock OTA image: for an opened unit with a full flash backup.
+# Parts of the behaviour are not verified on hardware, see README.md.
+substitutions:
+  # Network: use free addresses of your network and reserve the IP in your router.
+  static_ip: "192.168.1.50"
+  gateway: "192.168.1.1"
+  subnet: "255.255.255.0"
+  # Version tag of the project repository.
+  firmware_version: "01.00.00"
+
+esphome:
+  name: shelly-button-1
+  friendly_name: "Shelly Button 1"
+  project:
+    name: salvasohn.shelly-button-1
+    version: ${firmware_version}
+  on_boot:
+    then:
+      - text_sensor.template.publish:
+          id: version_text
+          state: ${firmware_version}
+
+esp8266:
+  board: esp_wroom_02
+  board_flash_mode: dio
+
+external_components:
+  - source:
+      type: git
+      url: https://github.com/Salvasohn/ShellyButton1-to-ESPHome
+      ref: ${firmware_version}
+      path: esphome/components
+    components: [shbtn2_button]
+
+logger:
+  level: DEBUG
+  baud_rate: 115200
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+  reboot_timeout: 0s
+
+# Never entered (no durations). Only tells Home Assistant that the device is
+# expected to be offline, so entities keep their last state.
+deep_sleep:
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  # Access point and channel must survive the power cut between presses.
+  fast_connect:
+    storage: flash
+  # A fixed address skips DHCP on every wake. Reserve it in the router.
+  manual_ip:
+    static_ip: ${static_ip}
+    gateway: ${gateway}
+    subnet: ${subnet}
+  reboot_timeout: 0s
+  ap:
+    ap_timeout: 20s
+    ssid: "Shelly-Button1-Setup"
+    password: !secret fallback_ap_password
+
+# Home Wi-Fi can be entered over UART (esphome/tools/improv_wifi.py).
+improv_serial:
+
+shbtn2_button:
+  id: button_app
+  event_id: button_event
+  external_power_id: external_power
+  battery_level_id: battery_level
+  version_id: stm_version
+  wake_reason_id: wake_reason
+  # Press timing sent to the STM32, and battery behaviour.
+  multipress: 600ms
+  longpress: 800ms
+  idle_off: 10s
+  max_awake: 60s
+  # LED turns red if Home Assistant has not taken the press by then.
+  ack_timeout: 10s
+  # After delivery Home Assistant may set the LEDs with the three switches;
+  # otherwise they go off after this time. 0s: built-in green on delivery.
+  status_wait: 3s
+  # true: never power off (drains the battery; for tracing measurements).
+  stay_awake: false
+
+event:
+  - platform: template
+    name: "Button"
+    id: button_event
+    device_class: button
+    event_types: [single, double, triple, long]
+
+binary_sensor:
+  - platform: template
+    name: "Power supply"
+    id: external_power
+    device_class: plug
+    entity_category: diagnostic
+
+switch:
+  - platform: template
+    name: "LED red"
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    turn_on_action:
+      - lambda: id(button_app).set_led(0, true);
+    turn_off_action:
+      - lambda: id(button_app).set_led(0, false);
+  - platform: template
+    name: "LED green"
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    turn_on_action:
+      - lambda: id(button_app).set_led(1, true);
+    turn_off_action:
+      - lambda: id(button_app).set_led(1, false);
+  - platform: template
+    name: "LED blue"
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    turn_on_action:
+      - lambda: id(button_app).set_led(2, true);
+    turn_off_action:
+      - lambda: id(button_app).set_led(2, false);
+
+sensor:
+  - platform: template
+    name: "Battery"
+    id: battery_level
+    entity_category: diagnostic
+    device_class: battery
+    state_class: measurement
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+  - platform: wifi_signal
+    name: "WiFi signal"
+    update_interval: 10s
+  - platform: uptime
+    name: "Uptime"
+    update_interval: 10s
+
+# Reset reason of the ESP8266 itself.
+debug:
+
+text_sensor:
+  - platform: debug
+    reset_reason:
+      name: "ESP reset reason"
+  - platform: template
+    name: "Wake reason"
+    id: wake_reason
+    entity_category: diagnostic
+  - platform: template
+    name: "STM32 version"
+    id: stm_version
+    entity_category: diagnostic
+  - platform: wifi_info
+    ip_address:
+      name: "IP address"
+  - platform: template
+    name: "ESPHome version"
+    id: version_text
+    entity_category: diagnostic

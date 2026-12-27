@@ -1,0 +1,5 @@
+# Changelog
+
+## 01.00.00 — 2026-12-27
+
+First public release: ESPHome application for the Shelly Button1 (SHBTN-2, Gen1) with button events, battery level, power supply, LED switches and power-off handling, plus hardware and STM32 protocol notes.

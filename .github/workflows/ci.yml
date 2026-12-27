@@ -1,0 +1,66 @@
+name: Offline tests and ESPHome builds
+
+# One CI run per pull request update; version tagging has its own push workflow.
+on:
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: offline-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: C++ host tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Application version matches VERSION
+        run: |
+          grep -q "firmware_version: \"$(cat VERSION)\"" esphome/shelly_button1.yaml
+      - name: Host tests (no GPIO hardware)
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          for src in esphome/tests/*.cpp; do
+            name="$(basename "$src" .cpp)"
+            g++ -std=c++17 -Wall -Wextra -Werror -pedantic -Iesphome/components/shbtn2_button \
+              "$src" -o "$RUNNER_TEMP/$name"
+            "$RUNNER_TEMP/$name"
+          done
+
+  esphome:
+    name: ESPHome build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned ESPHome
+        run: python -m pip install esphome==2026.12.2
+      - name: Build this checkout with placeholder secrets (no flash)
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          cat > esphome/secrets.yaml <<'YAML'
+          wifi_ssid: "CI_TEST_SSID"
+          wifi_password: "CI_TEST_PASSWORD"
+          api_encryption_key: "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE="
+          ota_password: "ci-only-not-a-real-password"
+          fallback_ap_password: "CI_DIAG_ONLY_12345"
+          YAML
+          # Build the checked-out component instead of the released tag.
+          python - <<'PY'
+          import pathlib, re
+          p = pathlib.Path("esphome/shelly_button1.yaml")
+          s, n = re.subn(r"      type: git\n.*?path: esphome/components\n",
+                         "      type: local\n      path: components\n", p.read_text(), flags=re.S)
+          assert n == 1
+          p.write_text(s)
+          PY
+          esphome compile esphome/shelly_button1.yaml
