@@ -1,8 +1,11 @@
 # Shelly Button1 to ESPHome
 
-ESPHome firmware for the battery powered **Shelly Button1, model SHBTN-2 (Gen1)**. The button talks to Home Assistant directly, without the Shelly firmware or cloud: single, double, triple and long presses arrive as events, battery level and USB power as sensors, and the red, green and blue LEDs can be switched from your automations to give feedback.
+<p align="center">
+  <a href="https://www.shelly.com/de/products/shelly-button1-white"><img src="hardware/photos/shelly-button1-product.png" alt="Shelly Button1, white" width="320"></a><br>
+  <sub>Shelly Button1 (SHBTN-2). Product image © Shelly, <a href="https://www.shelly.com/de/products/shelly-button1-white">manufacturer's page</a>.</sub>
+</p>
 
-Hardware: [Shelly Button1 on the manufacturer's website](https://www.shelly.com/de/products/shelly-button1-white).
+ESPHome firmware for the battery powered **Shelly Button1, model SHBTN-2 (Gen1)**. The button talks to Home Assistant directly, without the Shelly firmware or cloud: single, double, triple and long presses arrive as events, battery level and USB power as sensors, and the red, green and blue LEDs can be switched from your automations to give feedback.
 
 Independent community project, not affiliated with Shelly.
 
