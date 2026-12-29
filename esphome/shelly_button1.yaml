@@ -8,7 +8,7 @@ substitutions:
   gateway: "192.168.1.1"
   subnet: "255.255.255.0"
   # Version tag of the project repository.
-  firmware_version: "01.00.04"
+  firmware_version: "01.00.05"
 
 esphome:
   name: shelly-button-1
@@ -29,7 +29,7 @@ esp8266:
 external_components:
   - source:
       type: git
-      url: https://github.com/Salvasohn/ShellyButton1-to-ESPHome
+      url: https://github.com/Salvasohn/ESPHome-Shelly-Button1
       ref: ${firmware_version}
       path: esphome/components
     components: [shbtn2_button]

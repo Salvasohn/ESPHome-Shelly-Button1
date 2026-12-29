@@ -1,5 +1,9 @@
 # Changelog
 
+## 01.00.05 — 2026-12-29
+
+The repository was renamed to `ESPHome-Shelly-Button1`; the YAML loads the component from the new address.
+
 ## 01.00.04 — 2026-12-27
 
 Sponsor button and note in the README. No code changes.
